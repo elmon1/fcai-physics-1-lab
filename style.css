@@ -101,7 +101,7 @@ input,select{font-family:var(--sans); font-size:15px}
   padding:4px 0; margin-bottom:14px;
 }
 .back-btn:hover{color:var(--gold-2)}
-.exp-head{display:flex; justify-content:space-between; gap:18px; align-items:flex-start; margin-bottom:18px}
+.exp-head{display:flex; justify-content:space-between; gap:18px; align-items:flex-start; margin-bottom:18px; flex-wrap:wrap}
 .exp-kicker{color:var(--gold-2); font-size:13px; letter-spacing:1.5px; font-weight:700; margin:0 0 4px}
 .exp-head h2{font-size:36px; color:var(--emerald)}
 .exp-en{margin:2px 0 6px; color:var(--ink-soft); direction:ltr; text-align:right; font-size:14px}
@@ -134,6 +134,7 @@ input,select{font-family:var(--sans); font-size:15px}
 .step-body{
   background:var(--paper); border:1px solid var(--line); border-radius:var(--radius);
   padding:22px 24px; box-shadow:var(--shadow); animation:fadeIn .3s ease;
+  overflow-wrap:break-word; min-width:0;
 }
 .step-body h3{font-size:24px; color:var(--emerald); margin-bottom:10px}
 .step-body h4{font-size:18px; color:var(--emerald-2); margin:18px 0 6px}
@@ -144,6 +145,7 @@ input,select{font-family:var(--sans); font-size:15px}
   font-family:var(--serif); font-size:20px; text-align:center; direction:ltr;
   background:var(--emerald-soft); border:1px solid var(--gold); border-inline-start:4px solid var(--gold);
   padding:14px 12px; margin:14px 0; color:var(--emerald);
+  overflow-x:auto; white-space:nowrap; /* المعادلة الطويلة تتمدد داخل الصندوق بدل ما تكسر عرض الصفحة */
 }
 .symbols{width:100%; border-collapse:collapse; margin:10px 0; font-size:14.5px}
 .symbols th,.symbols td{border-bottom:1px solid var(--line-soft); padding:7px 8px; text-align:right}
@@ -159,7 +161,7 @@ input,select{font-family:var(--sans); font-size:15px}
 
 /* stopwatch */
 .stopwatch{
-  display:flex; align-items:center; gap:10px; justify-content:center;
+  display:flex; align-items:center; gap:10px; justify-content:center; flex-wrap:wrap;
   margin-top:10px; padding:8px; background:var(--ivory-2); border:1px solid var(--line-soft);
 }
 .sw-label{font-size:13px; font-weight:700; color:var(--emerald)}
@@ -194,6 +196,10 @@ input,select{font-family:var(--sans); font-size:15px}
 .action-btn:hover{border-color:var(--gold); background:var(--gold-soft)}
 .video-box{margin-top:16px; border:1px dashed var(--line); padding:14px 18px; font-size:14.5px; color:var(--ink-soft)}
 .video-box a{font-weight:700}
+.video-note{display:block; margin:6px 0 0; font-size:13.5px; color:var(--gold-2)}
+.video-embed{position:relative; width:100%; padding-top:56.25%; margin-top:10px; background:#000; border:1px solid var(--line)}
+.video-embed iframe{position:absolute; inset:0; width:100%; height:100%; border:0; display:block}
+.video-links{margin:10px 0 0; font-size:14px}
 
 /* data tables */
 .data-table{width:100%; border-collapse:collapse; margin:12px 0; font-size:14.5px; background:var(--paper)}
@@ -300,7 +306,7 @@ input,select{font-family:var(--sans); font-size:15px}
 /* ---------- Responsive ---------- */
 @media (max-width:820px){
   .stage{grid-template-columns:1fr}
-  .canvas-card{position:static}
+  .canvas-card{position:static; padding:10px}
   .lab-grid{grid-template-columns:1fr}
   .hero{padding:26px 20px}
   .hero h2{font-size:32px}
@@ -311,4 +317,12 @@ input,select{font-family:var(--sans); font-size:15px}
   .tool-btn{padding:8px 10px}
   .app{padding:20px 14px 48px}
   #answer-fields{grid-template-columns:1fr}
+  /* موبايل: أزرار الإجراءات والتنقل فوق بعض بعرض كامل بدل ما تتضغط جنب بعض */
+  .exp-actions{flex-direction:column}
+  .action-btn{flex:1 1 100%; min-width:0}
+  .step-nav{flex-direction:column}
+  .step-nav .nav-btn{flex:1 1 auto; min-width:0}
+  .video-box{padding:12px}
+  .step-body{padding:18px 16px}
+  img,svg,canvas,iframe{max-width:100%}
 }

@@ -102,14 +102,53 @@ function openExp(id){
   $('exp-stars').textContent = starsHtml(expStars(cur.id));
   $('btn-sim').href = cur.sim;
   $('sim-label').textContent = cur.simLabel;
-  $('video-box').innerHTML = '<strong>فيديو الشرح:</strong> لا يوجد فيديو شرح في صفحات مينا لهذه التجربة بعد. جرّب المحاكاة التفاعلية من زر «جرّبها أونلاين» فوق.';
+  renderVideo();
+  try{ history.replaceState(null, '', '#exp='+cur.id); }catch(e){}
   renderPills(); renderStep();
   window.scrollTo({top:0, behavior:'smooth'});
   stopwatchReset();
 }
 $('btn-back').addEventListener('click', ()=>{
   $('view-exp').classList.add('hidden'); $('view-home').classList.remove('hidden');
+  try{ history.replaceState(null, '', location.pathname + location.search); }catch(e){}
   renderHome(); stopAnim();
+});
+
+/* ---------- video ---------- */
+function ytWatch(id){ return 'https://www.youtube.com/watch?v='+id; }
+function renderVideo(){
+  const box = $('video-box');
+  if(!cur.video){
+    box.innerHTML = '<strong>فيديو الشرح:</strong> لا يوجد فيديو شرح في صفحات مينا لهذه التجربة بعد. جرّب المحاكاة التفاعلية من زر «جرّبها أونلاين» فوق.';
+    return;
+  }
+  let h = '<strong>فيديو الشرح:</strong>';
+  if(cur.videoNote) h += ' <span class="video-note">'+cur.videoNote+'</span>';
+  h += '<div class="video-embed"><iframe src="https://www.youtube-nocookie.com/embed/'+cur.video+'" title="فيديو شرح تجربة '+cur.title+'" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe></div>';
+  h += '<p class="video-links"><a href="'+ytWatch(cur.video)+'" target="_blank" rel="noopener">شاهد على يوتيوب ↗</a>';
+  if(cur.videoAlt) h += ' · <a href="'+ytWatch(cur.videoAlt)+'" target="_blank" rel="noopener">بديل عربي — حل تمرين مسعر حراري ↗</a>';
+  h += '</p>';
+  box.innerHTML = h;
+}
+
+/* ---------- copy experiment link ---------- */
+$('btn-copy-link').addEventListener('click', ()=>{
+  if(!cur) return;
+  const url = location.href.split('#')[0] + '#exp=' + cur.id;
+  const done = ()=>toast('اتنسخ لينك التجربة — ابعته لأي حد');
+  const fallback = ()=>{
+    try{
+      const ta = document.createElement('textarea');
+      ta.value = url; ta.style.position='fixed'; ta.style.opacity='0';
+      document.body.appendChild(ta); ta.select();
+      const ok = document.execCommand('copy');
+      document.body.removeChild(ta);
+      if(ok) done(); else toast('النسخ مش متاح هنا — اللينك: '+url, true);
+    }catch(e){ toast('النسخ مش متاح هنا — اللينك: '+url, true); }
+  };
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(url).then(done, fallback);
+  } else fallback();
 });
 
 function renderPills(){
@@ -793,5 +832,11 @@ $('welcome-start').addEventListener('click', closeWelcome);
 /* ---------- init ---------- */
 applyTheme();
 renderHome();
+/* deep link: افتح التجربة من #exp=<id> لو الـ id صحيح، وإلا افتح الفهرس بهدوء */
+(function openFromHash(){
+  const m = (location.hash||'').match(/^#exp=([a-z0-9-]+)$/i);
+  if(!m) return;
+  if(EXPS.some(e=>e.id===m[1])) openExp(m[1]);
+})();
 showWelcome();
 })();
